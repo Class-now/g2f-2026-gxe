@@ -1,0 +1,8 @@
+numpy==2.5.3
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+gdown==6.5.1
+tabulate==0.10.0
+pytest==9.1.1

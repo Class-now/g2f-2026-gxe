@@ -1,0 +1,8 @@
+data/
+work/
+out/
+.venv/
+__pycache__/
+.pytest_cache/
+*.npz
+*.pkl

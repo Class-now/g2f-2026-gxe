@@ -1,0 +1,12 @@
+{
+ "main_base": "dom",
+ "seen_weight": 0.2,
+ "seen_mode": "zseen",
+ "main_site": "site_cvsim",
+ "main_site_weight": 0.3,
+ "site": "site_cvsim",
+ "fa": "fa_k4_a0.0",
+ "clip_low": 0.1,
+ "s5_rule": "wstar",
+ "score_sd": 0.5
+}
