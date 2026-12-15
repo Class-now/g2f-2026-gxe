@@ -142,13 +142,18 @@ gives the same choice.
 Five submissions are allowed and the best one counts, so the five slots hold different model families rather than
 five variants of one model. All submissions are left Public.
 
-| slot | line | role | tag | leaderboard Mean_r |
-|---|---|---|---|---|
-| S1 | `main` | best local line | `s1` | (after submission) |
-| S2 | `lgb` | different family (gradient boosting only) | `s2` | |
-| S3 | `fa` | different family (factor-analytic GxE) | `s3` | |
-| S4 | `dom` | backup of `main`: same kernel, no location-weighted part | `s4` | |
-| S5 | blend of S1-S4 | weights from the four leaderboard scores (`run.py blend --scores`) | `s5` | |
+| slot | line | role | tag | submitted (UTC), EvalAI id | leaderboard Mean_r | top of the leaderboard then | local / leaderboard, (a) and (b) |
+|---|---|---|---|---|---|---|---|
+| S1 | `main` | best local line | `s1` | 2026-12-15 09:11, 592286 | 0.3840 | 0.4379 | 0.4244 / 0.3840 = 1.105, 0.3336 / 0.3840 = 0.869 |
+| S2 | `lgb` | different family (gradient boosting only) | `s2` | | | | |
+| S3 | `fa` | different family (factor-analytic GxE) | `s3` | | | | |
+| S4 | `dom` | backup of `main`: same kernel, no location-weighted part | `s4` | | | | |
+| S5 | blend of S1-S4 | weights from the four leaderboard scores (`run.py blend --scores`) | `s5` | | | | |
+
+The leaderboard score of S1 lies between the two local newcross estimates ((b) all hybrids 0.3336, (a) both
+parents seen 0.4244), slightly nearer to (a). The slots were fixed before any leaderboard score was seen and are
+not changed by it; the scores only enter the S5 weights. `s1` to `s4` point at the same commit, because the four
+lines come from one run of `run.py all`.
 
 Order of submission: S1, then S3, S4 and S2 (the two lines that received weight in the dry-run first), then S5.
 Files of S1-S4 (template of 2026-12-15, sha256): `submission_main.csv` `f32811298e00913f...`, `submission_lgb.csv`
