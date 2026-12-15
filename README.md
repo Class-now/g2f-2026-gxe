@@ -146,12 +146,13 @@ five variants of one model. All submissions are left Public.
 |---|---|---|---|---|---|---|---|
 | S1 | `main` | best local line | `s1` | 2026-12-15 09:11, 592286 | 0.3840 | 0.4379 | 0.4244 / 0.3840 = 1.105, 0.3336 / 0.3840 = 0.869 |
 | S2 | `lgb` | different family (gradient boosting only) | `s2` | | | | |
-| S3 | `fa` | different family (factor-analytic GxE) | `s3` | | | | |
+| S3 | `fa` | different family (factor-analytic GxE) | `s3` | 2026-12-15 11:20, 592302 | 0.3416 | 0.4379 | 0.3539 / 0.3416 = 1.036, 0.2667 / 0.3416 = 0.781 |
 | S4 | `dom` | backup of `main`: same kernel, no location-weighted part | `s4` | | | | |
 | S5 | blend of S1-S4 | weights from the four leaderboard scores (`run.py blend --scores`) | `s5` | | | | |
 
 The leaderboard score of S1 lies between the two local newcross estimates ((b) all hybrids 0.3336, (a) both
-parents seen 0.4244), slightly nearer to (a). The slots were fixed before any leaderboard score was seen and are
+parents seen 0.4244), slightly nearer to (a). The score of S3 also lies between its two estimates ((b) 0.2667, (a)
+0.3539) and is close to (a). The slots were fixed before any leaderboard score was seen and are
 not changed by it; the scores only enter the S5 weights. `s1` to `s4` point at the same commit, because the four
 lines come from one run of `run.py all`.
 
