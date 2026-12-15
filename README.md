@@ -14,16 +14,19 @@ Everything runs from one script, `run.py`, on a CPU. No GPU and no paid services
 - **External data: none.**
 - Inputs used: trait data 2014-2025 (yield), field metadata (latitude/longitude), weather (NASA POWER daily,
   May-September monthly means), environmental covariates (EC), and the 400k-site hybrid VCF thinned to every
-  15th site with MAF >= 0.05 (data of 2026-12-10: 437,214 sites read, 22,014 markers kept, 6,277 hybrids).
-- The 2026 template of 2026-12-10 has 9,489 rows, 27 fields and 489 hybrids; every hybrid has a genotype.
+  15th site with MAF >= 0.05 (data of 2026-12-15: 437,214 sites read, 22,014 markers kept, 6,277 hybrids).
+- The 2026 template of 2026-12-15 has 8,230 rows, 23 fields and 486 hybrids; every hybrid has a genotype. On
+  2026-12-14 the organisers removed the rows that will not be scored (four fields and 1,259 rows of the earlier
+  template of 9,489 rows) and revised the 2026 field metadata; the training files did not change. All submissions
+  are built from this release.
 
 ## Run
 
 ```bash
 python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python run.py fetch --data data/1210 --out out       # download + manifest (out/data_manifest_1210.json)
-python run.py all   --data data/1210 --work work --out out
+python run.py fetch --data data/1215 --out out       # download + manifest (out/data_manifest_1215.json)
+python run.py all   --data data/1215 --work work --out out
 ```
 
 `all` thins the VCF, fits every line on 2014-2025, predicts the 2026 template, and checks each CSV against the
@@ -38,14 +41,14 @@ cache and re-bind the folder).
 Validation and tables (optional, slower; per-fold parts are cached in `work/parts/`):
 
 ```bash
-python run.py cv     --data data/1210 --work work --out out --lines main_v5,main_arc,main,dom,lgb,fa,site,ens \
+python run.py cv     --data data/1215 --work work --out out --lines main_v5,main_arc,main,dom,lgb,fa,site,ens \
                      --schemes newcross,dropyear,prevyears --seedsets 0
-python run.py cv     --data data/1210 --work work --out out --lines main_v5,main_arc,main,dom,lgb --seedsets 0,1,2
-python run.py select --data data/1210 --work work --out out          # fa / site settings, D1 rules -> select.md
-python run.py seen   --data data/1210 --work work --out out          # weight of the observed mean -> seen_weight.md
-python run.py report --data data/1210 --work work --out out --pairs main_arc/0:main/0,main_v5/0:main/0
-python run.py blend  --data data/1210 --work work --out out          # S5 dry-run -> s5_dryrun.md
-python run.py diag   --data data/1210 --work work --out out          # diag_2025.md, diag_outliers.md
+python run.py cv     --data data/1215 --work work --out out --lines main_v5,main_arc,main,dom,lgb --seedsets 0,1,2
+python run.py select --data data/1215 --work work --out out          # fa / site settings, D1 rules -> select.md
+python run.py seen   --data data/1215 --work work --out out          # weight of the observed mean -> seen_weight.md
+python run.py report --data data/1215 --work work --out out --pairs main_arc/0:main/0,main_v5/0:main/0
+python run.py blend  --data data/1215 --work work --out out          # S5 dry-run -> s5_dryrun.md
+python run.py diag   --data data/1215 --work work --out out          # diag_2025.md, diag_outliers.md
 python -m pytest tests -q                                             # synthetic smoke test
 ```
 
@@ -56,6 +59,8 @@ Time on one desktop CPU (Ryzen 7 3700X, 4 threads, 48 GB RAM; measured 2026-12-1
 `pip install` 6.5 min, `all` 57 min (VCF thinning 8 min, predicting all lines 49 min, of which the LightGBM-only
 line takes 31 min). The full validation (all lines x 3 schemes, 3 seed sets for the LightGBM lines) took about
 11 hours of wall time at 4 threads. Peak memory stays under 4 GB per process. GPU: none. Cost: 0.
+On the 2026-12-15 release (fewer template rows, CPU shared with other jobs): VCF thinning 5 min, the rest of `all`
+23 min, and the newcross validation of every line with seed set 0, 72 min.
 
 ## Model lines
 
@@ -79,8 +84,13 @@ A low-rank reaction norm (ridge on 200 kernel eigenvectors and their products wi
 
 ## Validation
 
-Data of 2026-12-10, code as in this repository. r = mean over fields of the within-field Pearson r (fields with
->= 5 hybrids), seed set 0. Full table with every year and seed set: `out/cv_table.md` (`run.py report`).
+Code as in this repository. r = mean over fields of the within-field Pearson r (fields with >= 5 hybrids), seed
+set 0. Columns (a) and (b) are from the data of 2026-12-15 (`out/cv_table.md`, `run.py report`). Column (c), the
+seed spread and the earlier-years scheme were measured on the data of 2026-12-10 and were not run again
+(`out/cv_table_1210.md`): the training files are identical in the two releases, and only the environment PCs
+differ slightly, because the 2026 fields are standardised together with the training fields and four of them
+were removed. Between the two releases no line moved by more than 0.0025 on the (a) or (b) mean (`main`: 0.4251 ->
+0.4244 and 0.3340 -> 0.3336), and no setting was chosen again on the new release.
 
 - (a) newcross, both parents seen: the held-out year's hybrids are removed from all years; scored on hybrids whose
   two parents appear in training (75% of the 2026 template is of this kind). 2022-2025.
@@ -89,33 +99,40 @@ Data of 2026-12-10, code as in this repository. r = mean over fields of the with
 
 | line | (a) mean | (a) min year | (b) mean | (b) min year | (c) mean | (c) min year |
 |---|---|---|---|---|---|---|
-| `main_v5` | 0.3917 | 0.2880 (2025) | 0.2570 | 0.1823 (2025) | 0.4617 | 0.4485 (2023) |
-| `main_arc` | 0.4193 | 0.3485 (2025) | 0.2972 | 0.2359 (2025) | 0.4724 | 0.4613 (2023) |
-| `main` | **0.4251** | 0.3606 (2025) | **0.3340** | 0.2976 (2025) | **0.4732** | 0.4609 (2023) |
-| `dom` | 0.3973 | 0.3033 (2025) | 0.3009 | 0.2530 (2025) | 0.4680 | 0.4546 (2023) |
-| `lgb` | 0.3246 | 0.2084 (2025) | 0.1843 | 0.1578 (2024) | 0.4687 | 0.4596 (2023) |
-| `fa` | 0.3544 | 0.3199 (2023) | 0.2670 | 0.2188 (2024) | 0.4180 | 0.4168 (2024) |
-| `ens` | 0.4248 | 0.3653 (2025) | 0.3188 | 0.2729 (2025) | 0.4709 | 0.4608 (2023) |
+| `main_v5` | 0.3919 | 0.2910 (2025) | 0.2595 | 0.1893 (2025) | 0.4617 | 0.4485 (2023) |
+| `main_arc` | 0.4191 | 0.3504 (2025) | 0.2985 | 0.2405 (2025) | 0.4724 | 0.4613 (2023) |
+| `main` | 0.4244 | 0.3602 (2025) | **0.3336** | 0.2973 (2025) | **0.4732** | 0.4609 (2023) |
+| `dom` | 0.3967 | 0.3032 (2025) | 0.3009 | 0.2535 (2025) | 0.4680 | 0.4546 (2023) |
+| `lgb` | 0.3228 | 0.2121 (2025) | 0.1839 | 0.1628 (2022) | 0.4687 | 0.4596 (2023) |
+| `fa` | 0.3539 | 0.3197 (2023) | 0.2667 | 0.2185 (2024) | 0.4180 | 0.4168 (2024) |
+| `ens` | **0.4246** | 0.3656 (2025) | 0.3194 | 0.2748 (2025) | 0.4709 | 0.4608 (2023) |
 
-Seed spread of the 4-year (a) mean over 3 seed sets: 0.0004 (`main`), 0.0006 (`main_arc`), 0.0005 (`dom`),
-0.0026 (`lgb`). Paired bootstrap over the 104 validation fields (2,000 resamples): `main_v5` -> `main_arc` +0.027 on
-(a) (90% interval +0.020 to +0.034), +0.040 on (b), +0.011 on (c); `main_arc` -> `main` +0.0056 on (a) (+0.0029 to
-+0.0086, positive in 99.9%), +0.035 on (b) (+0.028 to +0.042), +0.0008 on (c). Earlier years only (2023-2025):
-`main_arc` 0.4279, `main` 0.4391. The change of base passed the same rule (D1) as every change of `main`:
-(a) gain above max(seed spread, 0.003), bootstrap share > 0 at least 0.90, no year below the previous line minus
-the seed spread, (b) not lower (`select.md`).
+Seed spread of the 4-year (a) mean over 3 seed sets (data of 2026-12-10): 0.0004 (`main`), 0.0006 (`main_arc`),
+0.0005 (`dom`), 0.0026 (`lgb`). Paired bootstrap over the 104 validation fields (2,000 resamples, data of
+2026-12-15): `main_v5` -> `main_arc` +0.026 on (a) (90% interval +0.019 to +0.034), +0.039 on (b); `main_arc` ->
+`main` +0.0052 on (a) (+0.0024 to +0.0081, positive in 99.8%), +0.033 on (b) (+0.027 to +0.040); `main_v5` -> `main`
++0.031 on (a) (+0.023 to +0.040, positive in 100%), +0.072 on (b). On (c), data of 2026-12-10: `main_v5` ->
+`main_arc` +0.011, `main_arc` -> `main` +0.0008. Earlier years only (2023-2025, data of 2026-12-10): `main_arc`
+0.4279, `main` 0.4391. The change of base passed the same rule (D1) as every change of `main`: (a) gain above
+max(seed spread, 0.003), bootstrap share > 0 at least 0.90, no year below the previous line minus the seed spread,
+(b) not lower (`select.md`); the rule still holds on the data of 2026-12-15, against `main_arc` and against
+`main_v5`. `ens` is 0.0002 above `main` on the (a) mean of the new release and 0.014 below it on (b); `main` stays
+the first submission.
 Why 2025 is the low year in (a) and (b), and what is done about it (`diag_2025.md`): 2025 is not a hard year as
 such (with its hybrids allowed in other years, scheme (c), 2025 is the best year for `main`, 0.4834); the drop is in
 new crosses, where the parent GCA + GxE part fell to r 0.095 in 2025 (2024 0.172) because parent effects did not
 carry over between years. The location-weighted genetic effect (`site`) is the fix in `main` (2025 (a) 0.288 ->
-0.349 for `main_v5` + `site`, 0.3606 for `main`). Giving recent years more weight was tested (v4, LightGBM
-recent-year weight) and lowered the 4-year (a) mean by 0.0005-0.0012, so no year weighting is used.
-Mean within-field correlation with `main` on the 2026 predictions: `main_arc` 0.994, `dom` 0.964, `fa` 0.757,
-`lgb` 0.742.
+0.349 for `main_v5` + `site`, 0.3606 for `main`; figures of the data of 2026-12-10). Giving recent years more
+weight was tested (v4, LightGBM recent-year weight) and lowered the 4-year (a) mean by 0.0005-0.0012, so no year
+weighting is used.
+Mean within-field correlation with `main` on the 2026 predictions (template of 2026-12-15, `line_corr.md`): `ens`
+0.993, `dom` 0.962, `fa` 0.738, `lgb` 0.717.
 S5 dry-run (each validation year's local r standing in for the leaderboard score, lines `main`, `lgb`, `fa`,
-`dom`; `s5_dryrun.md`). On (b): best single line 0.3340, equal weights 0.3219, 0.5 x equal + 0.5 x w* 0.3350, the
-optimised weights w* alone 0.3407 (above 0.5 x equal + 0.5 x w* in 4 of 4 years). On (a): 0.4251, 0.4238, 0.4358
-and 0.4410. S5 therefore uses w* alone (`config.json` `s5_rule: "wstar"`).
+`dom`; `s5_dryrun.md`, data of 2026-12-15). On (b): best single line 0.3336, equal weights 0.3214, 0.5 x equal +
+0.5 x w* 0.3330, the optimised weights w* alone 0.3387 (above 0.5 x equal + 0.5 x w* in 4 of 4 years). On (a):
+0.4244, 0.4228, 0.4345 and 0.4402. S5 therefore uses w* alone (`config.json` `s5_rule: "wstar"`); the rule was
+fixed on the data of 2026-12-10 (0.3407 against 0.3350 on (b), 0.4410 against 0.4358 on (a)) and the new release
+gives the same choice.
 
 ## Submissions
 
@@ -124,14 +141,18 @@ five variants of one model. All submissions are left Public.
 
 | slot | line | role | tag | leaderboard Mean_r |
 |---|---|---|---|---|
-| S1 | `main` | best local line | `s1` (set at submission) | (after submission) |
+| S1 | `main` | best local line | `s1` | (after submission) |
 | S2 | `lgb` | different family (gradient boosting only) | `s2` | |
 | S3 | `fa` | different family (factor-analytic GxE) | `s3` | |
 | S4 | `dom` | backup of `main`: same kernel, no location-weighted part | `s4` | |
 | S5 | blend of S1-S4 | weights from the four leaderboard scores (`run.py blend --scores`) | `s5` | |
 
-Why S2 is `lgb` and not `ens`: `ens` is stronger alone ((a) 0.4248, (b) 0.3188, 2025 (a) 0.3653, against `lgb`
-0.3246, 0.1843, 0.2084), but its 2026 predictions correlate 0.994 with `main` (`lgb` 0.742), so as a slot it would
+Order of submission: S1, then S3, S4 and S2 (the two lines that received weight in the dry-run first), then S5.
+Files of S1-S4 (template of 2026-12-15, sha256): `submission_main.csv` `f32811298e00913f...`, `submission_lgb.csv`
+`0e05e899618c6462...`, `submission_fa.csv` `fcff9671e0d27a49...`, `submission_dom.csv` `aa8161c015075995...`.
+
+Why S2 is `lgb` and not `ens`: `ens` is stronger alone ((a) 0.4246, (b) 0.3194, 2025 (a) 0.3656, against `lgb`
+0.3228, 0.1839, 0.2121), but its 2026 predictions correlate 0.993 with `main` (`lgb` 0.717), so as a slot it would
 score almost the same as S1; a slot only adds a chance when its line ranks the hybrids differently (single-line
 (a) >= 0.30 and within-field correlation with `main` <= 0.95), and `ens` stays out of the five slots.
 
