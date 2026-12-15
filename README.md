@@ -61,6 +61,9 @@ line takes 31 min). The full validation (all lines x 3 schemes, 3 seed sets for 
 11 hours of wall time at 4 threads. Peak memory stays under 4 GB per process. GPU: none. Cost: 0.
 On the 2026-12-15 release (fewer template rows, CPU shared with other jobs): VCF thinning 5 min, the rest of `all`
 23 min, and the newcross validation of every line with seed set 0, 72 min.
+Rebuild check of the tag `s1` (2026-12-15, fresh clone of the tag, new venv, `all` on the 2026-12-15 data, 16.5 min):
+the six CSVs (`main`, `lgb`, `fa`, `dom`, `ens`, `main_arc`) are byte-identical to the files kept for submission
+(same sha256), and `git status` is empty after the run.
 
 ## Model lines
 
