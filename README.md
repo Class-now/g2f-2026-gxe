@@ -64,6 +64,10 @@ On the 2026-12-15 release (fewer template rows, CPU shared with other jobs): VCF
 Rebuild check of the tag `s1` (2026-12-15, fresh clone of the tag, new venv, `all` on the 2026-12-15 data, 16.5 min):
 the six CSVs (`main`, `lgb`, `fa`, `dom`, `ens`, `main_arc`) are byte-identical to the files kept for submission
 (same sha256), and `git status` is empty after the run.
+Rebuild check after the repository became public (2026-12-15, clone without credentials, new venv, new work
+folder): `git checkout s1` and `all` (6.2 min on an idle CPU) give the same six CSVs byte for byte, the four
+submitted as S1-S4 among them; `git checkout s5` and the `blend --scores` command of the Submissions section give
+`submission_s5.csv` with sha256 `9566f91a2fe94bb3...`, the file submitted as S5. `git status` is empty after both.
 
 ## Model lines
 
