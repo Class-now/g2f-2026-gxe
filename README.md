@@ -148,7 +148,7 @@ five variants of one model. All submissions are left Public.
 | S2 | `lgb` | different family (gradient boosting only) | `s2` | 2026-12-15 12:58, 592324 | 0.2492 | 0.4459 | 0.3228 / 0.2492 = 1.295, 0.1839 / 0.2492 = 0.738 |
 | S3 | `fa` | different family (factor-analytic GxE) | `s3` | 2026-12-15 11:20, 592302 | 0.3416 | 0.4379 | 0.3539 / 0.3416 = 1.036, 0.2667 / 0.3416 = 0.781 |
 | S4 | `dom` | backup of `main`: same kernel, no location-weighted part | `s4` | 2026-12-15 12:43, 592320 | 0.3479 | 0.4459 | 0.3967 / 0.3479 = 1.140, 0.3009 / 0.3479 = 0.865 |
-| S5 | blend of S1-S4 | weights from the four leaderboard scores (`run.py blend --scores`) | `s5` | | | | |
+| S5 | blend of S1-S4 | weights from the four leaderboard scores (`run.py blend --scores`) | `s5` | 2026-12-15 13:15, 592326 | 0.3933 | 0.4459 | formula 0.3937 / 0.3933 = 1.001 |
 
 The leaderboard score of S1 lies between the two local newcross estimates ((b) all hybrids 0.3336, (a) both
 parents seen 0.4244), slightly nearer to (a). The score of S3 also lies between its two estimates ((b) 0.2667, (a)
@@ -183,12 +183,13 @@ python run.py blend --data data/1215 --work work --out out \
 ```
 
 This writes `out/submission_s5.csv`. `s5` points at the commit that records these scores; `run.py` and
-`config.json` are the same files as at `s1`.
+`config.json` are the same files as at `s1`. S5 scored 0.3933 on the leaderboard (formula 0.3937), 0.0092 above S1,
+and is the best of the five.
 
 ## Source
 
-Repository: https://github.com/Class-now/g2f-2026-gxe . It is private during the Test Phase and is switched to
-public right after the last submission (S5), before the 2027-01-15 ET deadline. The code of every submission is
+Repository: https://github.com/Class-now/g2f-2026-gxe . It was private until the last submission (S5) and has been
+public since 2026-12-15, a month before the 2027-01-15 ET deadline. The code of every submission is
 tagged `s1` ... `s5` in this repository, and the Submissions table above names that tag, so each leaderboard entry
 can be rebuilt with `git checkout s<n>` and the Run commands. Earlier exploratory scripts (v0-v6) are not included.
 
