@@ -145,21 +145,22 @@ five variants of one model. All submissions are left Public.
 | slot | line | role | tag | submitted (UTC), EvalAI id | leaderboard Mean_r | top of the leaderboard then | local / leaderboard, (a) and (b) |
 |---|---|---|---|---|---|---|---|
 | S1 | `main` | best local line | `s1` | 2026-12-15 09:11, 592286 | 0.3840 | 0.4379 | 0.4244 / 0.3840 = 1.105, 0.3336 / 0.3840 = 0.869 |
-| S2 | `lgb` | different family (gradient boosting only) | `s2` | | | | |
+| S2 | `lgb` | different family (gradient boosting only) | `s2` | 2026-12-15 12:58, 592324 | 0.2492 | 0.4459 | 0.3228 / 0.2492 = 1.295, 0.1839 / 0.2492 = 0.738 |
 | S3 | `fa` | different family (factor-analytic GxE) | `s3` | 2026-12-15 11:20, 592302 | 0.3416 | 0.4379 | 0.3539 / 0.3416 = 1.036, 0.2667 / 0.3416 = 0.781 |
 | S4 | `dom` | backup of `main`: same kernel, no location-weighted part | `s4` | 2026-12-15 12:43, 592320 | 0.3479 | 0.4459 | 0.3967 / 0.3479 = 1.140, 0.3009 / 0.3479 = 0.865 |
 | S5 | blend of S1-S4 | weights from the four leaderboard scores (`run.py blend --scores`) | `s5` | | | | |
 
 The leaderboard score of S1 lies between the two local newcross estimates ((b) all hybrids 0.3336, (a) both
 parents seen 0.4244), slightly nearer to (a). The score of S3 also lies between its two estimates ((b) 0.2667, (a)
-0.3539) and is close to (a); S4 lies midway between its two ((b) 0.3009, (a) 0.3967). The three lines rank on the
-leaderboard as they do locally (`main` > `dom` > `fa`). The slots were fixed before any leaderboard score was seen and are
+0.3539) and is close to (a); S4 and S2 lie midway between theirs ((b) 0.3009 and (a) 0.3967; (b) 0.1839 and (a)
+0.3228). The four lines rank on the leaderboard as they do locally on (a) (`main` > `dom` > `fa` > `lgb`). The slots were fixed before any leaderboard score was seen and are
 not changed by it; the scores only enter the S5 weights. `s1` to `s4` point at the same commit, because the four
 lines come from one run of `run.py all`.
 
 Order of submission: S1, then S3, S4 and S2 (the two lines that received weight in the dry-run first), then S5.
-Files of S1-S4 (template of 2026-12-15, sha256): `submission_main.csv` `f32811298e00913f...`, `submission_lgb.csv`
-`0e05e899618c6462...`, `submission_fa.csv` `fcff9671e0d27a49...`, `submission_dom.csv` `aa8161c015075995...`.
+Files of S1-S5 (template of 2026-12-15, sha256): `submission_main.csv` `f32811298e00913f...`, `submission_lgb.csv`
+`0e05e899618c6462...`, `submission_fa.csv` `fcff9671e0d27a49...`, `submission_dom.csv` `aa8161c015075995...`,
+`submission_s5.csv` `9566f91a2fe94bb3...`.
 
 Why S2 is `lgb` and not `ens`: `ens` is stronger alone ((a) 0.4246, (b) 0.3194, 2025 (a) 0.3656, against `lgb`
 0.3228, 0.1839, 0.2121), but its 2026 predictions correlate 0.993 with `main` (`lgb` 0.717), so as a slot it would
@@ -172,6 +173,17 @@ turns w* into the submitted weights was fixed on the validation dry-run before a
 seen (`s5_dryrun.md`): equal weights unless 0.5 x equal + 0.5 x w* beat them on (b) in at least 3 of 4 years and on
 the mean; w* alone if it in turn beat 0.5 x equal + 0.5 x w* on (b) in at least 3 of 4 years and on the mean and was
 not below it on the (a) mean. The dry-run chose w* alone, so the submitted weights are w* (`s5_rule: "wstar"`).
+
+S5 as built on 2026-12-15: the four leaderboard scores above, in the order `main`, `lgb`, `fa`, `dom`, give
+w* = 0.50, 0.00, 0.35, 0.15 (value of the formula 0.3937, against 0.3840 for S1 alone):
+
+```bash
+python run.py blend --data data/1215 --work work --out out \
+                    --scores 0.3840131734789162,0.2491643973908036,0.3415768055010625,0.3478731756984542
+```
+
+This writes `out/submission_s5.csv`. `s5` points at the commit that records these scores; `run.py` and
+`config.json` are the same files as at `s1`.
 
 ## Source
 
